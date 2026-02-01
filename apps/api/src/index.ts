@@ -23,6 +23,7 @@ import {
 } from "./llm.js";
 import { appendUsage } from "./usage.js";
 import { runGeminiWithTools } from "./gemini.js";
+import { emitLagoUsage } from "./lago.js";
 
 // Load repo-root .env regardless of where the server is started from.
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
@@ -259,7 +260,7 @@ app.post("/api/chat", async (req, res) => {
       runTool,
     });
 
-    await appendUsage({
+    const usageEntry = {
       ts: startedAt,
       model,
       prompt_tokens: r.usage?.promptTokenCount,
@@ -267,7 +268,22 @@ app.post("/api/chat", async (req, res) => {
       total_tokens: r.usage?.totalTokenCount,
       tool_calls: toolCalls,
       writes,
-    });
+    };
+    await appendUsage(usageEntry);
+    try {
+      await emitLagoUsage({
+        ts: startedAt,
+        model,
+        promptTokens: usageEntry.prompt_tokens,
+        completionTokens: usageEntry.completion_tokens,
+        totalTokens: usageEntry.total_tokens,
+        writes,
+      });
+    } catch (e) {
+      // Never break the app on metering errors; usage.jsonl remains the source of truth.
+      // eslint-disable-next-line no-console
+      console.warn("[lago] failed to emit usage:", (e as Error).message);
+    }
 
     return res.json({ message: r.text, usage: r.usage ?? null });
   } catch (err) {

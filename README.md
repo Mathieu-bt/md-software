@@ -27,3 +27,22 @@ npm run dev
 ## Usage logging
 - Chat usage is appended as JSON Lines to `apps/api/usage.jsonl` (or `USAGE_LOG_PATH`).
   This is the file to translate into Lago meter events later.
+
+## Lago integration (usage-based billing)
+This app can optionally POST usage events to a locally running Lago instance after each `/api/chat`.
+
+1) In Lago, create Billable Metrics:
+- `llm_requests` (aggregation: `count`) (or pick your own code)
+- `llm_tokens` (aggregation: `sum`, field/property: `tokens`) (or pick your own code)
+- `note_writes` (aggregation: `sum`, field/property: `count`) (optional, or pick your own code)
+
+2) Create a Plan that charges on those metrics, then create a Customer + Subscription.
+Set the subscription **external id** to something like `mdsw-sub-1`.
+
+3) Configure env vars in `.env`:
+- `LAGO_URL` (ex: `http://localhost:3000`)
+- `LAGO_API_KEY`
+- `LAGO_EXTERNAL_SUBSCRIPTION_ID` (must match your Lago subscription external id)
+- If your Billable Metric codes differ, set `LAGO_EVENT_CODE_REQUESTS`, `LAGO_EVENT_CODE_TOKENS`, `LAGO_EVENT_CODE_WRITES` to match.
+
+Events are sent to `POST /api/v1/events` and should show up in Lago’s Events/Usage views.
