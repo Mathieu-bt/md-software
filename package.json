@@ -1,0 +1,16 @@
+{
+  "name": "md-software",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm -w apps/api run dev\" \"npm -w apps/web run dev\"",
+    "build": "npm -w apps/api run build && npm -w apps/web run build",
+    "start": "npm -w apps/api run start"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
+

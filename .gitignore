@@ -1,0 +1,10 @@
+node_modules
+dist
+.DS_Store
+.env*
+!.env.example
+usage.jsonl
+apps/api/usage.jsonl
+notes/**
+!notes/Welcome.md
+notes/.trash
