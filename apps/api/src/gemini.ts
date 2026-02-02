@@ -61,7 +61,6 @@ export async function runGeminiWithTools(opts: {
 
   let lastUsage: UsageMetadata | undefined;
   const maxTurns = opts.maxTurns ?? 8;
-  const allowedFunctionNames = opts.tools.map((t) => t.name);
 
   let forceNoTools = false;
   let totalToolCalls = 0;
@@ -76,7 +75,6 @@ export async function runGeminiWithTools(opts: {
       toolConfig: {
         functionCallingConfig: {
           mode: forceNoTools ? FunctionCallingMode.NONE : FunctionCallingMode.AUTO,
-          allowedFunctionNames,
         },
       },
     });
@@ -141,7 +139,7 @@ export async function runGeminiWithTools(opts: {
       { role: "user", parts: [{ text: "Reply now with the best possible final answer. Do not call any functions." }] },
     ],
     tools,
-    toolConfig: { functionCallingConfig: { mode: FunctionCallingMode.NONE, allowedFunctionNames } },
+    toolConfig: { functionCallingConfig: { mode: FunctionCallingMode.NONE } },
   });
 
   const finalEnhanced = finalResp.response;
