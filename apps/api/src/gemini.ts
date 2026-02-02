@@ -65,7 +65,6 @@ export async function runGeminiWithTools(opts: {
   let forceNoTools = false;
   let totalToolCalls = 0;
   const callCounts = new Map<string, number>();
-  const recentCalls: string[] = [];
 
   for (let turn = 0; turn < maxTurns; turn++) {
     const resp = await model.generateContent({
@@ -95,8 +94,6 @@ export async function runGeminiWithTools(opts: {
     for (const call of calls) {
       totalToolCalls++;
       const sig = `${call.name}:${stableStringify(call.args)}`;
-      recentCalls.push(sig);
-      if (recentCalls.length > 10) recentCalls.shift();
       callCounts.set(sig, (callCounts.get(sig) ?? 0) + 1);
       if ((callCounts.get(sig) ?? 0) >= 2) shouldForceNoToolsNext = true;
       if (totalToolCalls >= 20) shouldForceNoToolsNext = true;
